@@ -51,6 +51,22 @@ describe('docusaurus-plugin-dgmo (AC-DC1, AC-DC4)', () => {
     expect(plugin.getClientModules!()).toHaveLength(3);
   });
 
+  it('leaves the fold script out by default and when fold is false', () => {
+    for (const opts of [undefined, { fold: false }]) {
+      const modules = pluginDgmo(MOCK_CTX, opts).getClientModules!();
+      expect(modules.some((m) => m.includes('fold-client'))).toBe(false);
+      expect(modules).toHaveLength(3);
+    }
+  });
+
+  it('adds the fold script when fold is true', () => {
+    const modules = pluginDgmo(MOCK_CTX, { fold: true }).getClientModules!();
+    expect(modules).toHaveLength(4);
+    const fold = modules.find((m) => m.includes('fold-client'));
+    expect(fold, 'the fold client should be registered').toBeDefined();
+    expect(existsSync(fold!)).toBe(true);
+  });
+
   it('configureWebpack returns {} for isServer=true', () => {
     const plugin = pluginDgmo(MOCK_CTX);
     const out = (

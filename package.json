@@ -45,6 +45,7 @@
     },
     "./client": "./dist/docusaurus-client.js",
     "./client-render": "./dist/docusaurus-render-client.js",
+    "./client-fold": "./dist/docusaurus-fold-client.js",
     "./styles/docusaurus.css": "./dist/docusaurus.css"
   },
   "files": [
@@ -58,7 +59,7 @@
   },
   "scripts": {
     "build": "tsup && cp styles/docusaurus.css dist/docusaurus.css",
-    "postbuild": "test -f dist/docusaurus.css && test -f dist/docusaurus-render-client.js",
+    "postbuild": "test -f dist/docusaurus.css && test -f dist/docusaurus-render-client.js && test -f dist/docusaurus-fold-client.js",
     "dev": "tsup --watch",
     "pretypecheck": "node scripts/ensure-fixture-install.mjs",
     "typecheck": "tsc --noEmit",

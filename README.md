@@ -175,6 +175,22 @@ plugins: [['docusaurus-plugin-dgmo', { liveLink: { refresh: 'render' } }]];
 
 Webpack emits the renderer as its own lazy chunk, so readers download it only when a diagram has actually changed. ⚠️ If your site sets a Content-Security-Policy it must allow `connect-src https://api.diagrammo.app`, or the baked diagram renders and simply never updates.
 
+## Folding in the page
+
+Mindmap, org, sitemap, group, section and note folds can be opened and closed by a reader. This is off by default. Turn it on with `fold: true`:
+
+```ts
+export default defineConfig(config, { dgmo: { fold: true } });
+```
+
+Or, if you wire the plugin by hand: `plugins: [['docusaurus-plugin-dgmo', { fold: true }]]`, with the same option on the remark plugin.
+
+The plugin then registers remark-dgmo's fold script as a client module. A click or Enter on a toggle draws that diagram again with the fold flipped, for that reader only; nothing is saved.
+
+The cost lands on your build. The fold script loads dgmo's renderer on the first fold, so a reader who never folds downloads none of it, but the bundler emits the renderer's chunks into the build output anyway. Measured on astro-dgmo's fixture (2026-11-07): about 2 KB more eager JS gzipped, and 197 JS chunks instead of 3. Needs the remark-dgmo release carrying `client-fold.js`.
+
+With `fold` off, a folded thing still shows its collapse bar, but no toggle looks clickable.
+
 ## Working reference site
 
 [`tests/fixture/`](./tests/fixture/) is a complete minimal Docusaurus 3 site running this plugin. Copy [`tests/fixture/docusaurus.config.ts`](./tests/fixture/docusaurus.config.ts) as a template for your own site.

@@ -43,6 +43,8 @@ export default function pluginDgmo(
   // the site was told it had turned re-rendering on and got the "This diagram
   // has been updated" link forever.
   const reRenders = options.liveLink?.refresh === 'render';
+  // Folding in the page is opt-in: only `fold: true` adds the click script.
+  const folds = options.fold === true;
 
   return {
     name: 'docusaurus-plugin-dgmo',
@@ -63,6 +65,9 @@ export default function pluginDgmo(
         require.resolve('docusaurus-plugin-dgmo/client'),
         ...(reRenders
           ? [require.resolve('docusaurus-plugin-dgmo/client-render')]
+          : []),
+        ...(folds
+          ? [require.resolve('docusaurus-plugin-dgmo/client-fold')]
           : []),
       ];
     },

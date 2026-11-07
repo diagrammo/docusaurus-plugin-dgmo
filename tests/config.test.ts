@@ -35,6 +35,17 @@ describe('defineConfig', () => {
     expect(entry![1]['liveLink']).toEqual({ refresh: 'render' });
   });
 
+  it('passes fold to the plugin entry only when asked', async () => {
+    const find = (out: Awaited<ReturnType<typeof defineConfig>>) =>
+      out.plugins?.find(
+        (p) => Array.isArray(p) && p[0] === 'docusaurus-plugin-dgmo'
+      ) as [string, Record<string, any>] | undefined;
+    const on = find(await defineConfig(base(), { dgmo: { fold: true } }));
+    expect(on![1]['fold']).toBe(true);
+    const off = await defineConfig(base());
+    expect(off.plugins).toContain('docusaurus-plugin-dgmo');
+  });
+
   it('respects an explicit markdown.format', async () => {
     const out = await defineConfig(
       base({ markdown: { format: 'mdx' } as NonNullable<Config['markdown']> })
