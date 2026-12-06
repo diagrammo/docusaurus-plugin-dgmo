@@ -19,3 +19,22 @@ minimumReleaseAgeExclude:
   - 'fumadocs-dgmo'
   - 'nextra-dgmo'
   - 'vitepress-dgmo'
+
+# Exact versions exempt from `no-downgrade`, never names. This install has no
+# lockfile, so it resolves fresh on every Pages run and the trust check meets
+# every package. Each one below is a release on an OLDER line, published by
+# that package's usual maintainer after a newer line had begun shipping
+# provenance — the shape `no-downgrade` cannot tell from a takeover — and each
+# is the newest version Docusaurus 3.10.1's ranges allow:
+#   detect-port 1.6.1             2024-05-08  fengmk2       (1.6.0 had provenance)
+#   webpack-dev-middleware 7.4.6  2026-09-03  evilebottnawi (8.x has provenance)
+#   @docsearch/{core,css,react} 4.7.1  2026-10-05  8bittitan (after 5.1.x)
+# Without them every Pages run from 2026-09-10 to 2026-12-04 died at install,
+# on detect-port first (diagrammo/diagrammo#2750). Checked 2026-12-06. Drop an
+# entry once @docusaurus/core stops resolving it.
+trustPolicyExclude:
+  - 'detect-port@1.6.1'
+  - 'webpack-dev-middleware@7.4.6'
+  - '@docsearch/core@4.7.1'
+  - '@docsearch/css@4.7.1'
+  - '@docsearch/react@4.7.1'
