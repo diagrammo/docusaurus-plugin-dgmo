@@ -27,3 +27,10 @@ minimumReleaseAgeExclude:
 trustPolicyExclude:
   - 'detect-port@1.6.1'
   - 'semver@6.3.1'
+
+# pnpm >=11 fails an install on any unreviewed dependency build script
+# (strictDepBuilds, ERR_PNPM_IGNORED_BUILDS). pnpm 10 never ran these here
+# (it ignores builds unless allowed), so each is reviewed and denied rather
+# than newly allowed: behaviour is unchanged. diagrammo/diagrammo#2789.
+allowBuilds:
+  core-js: false
