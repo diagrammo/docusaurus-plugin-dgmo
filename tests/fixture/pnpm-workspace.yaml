@@ -19,3 +19,11 @@ minimumReleaseAgeExclude:
   - 'fumadocs-dgmo'
   - 'nextra-dgmo'
   - 'vitepress-dgmo'
+
+# pnpm 12 prep (#2788): exact versions exempt from `no-downgrade`, never names. Both are the
+# last release of an older line that Docusaurus 3.10.1 still resolves: detect-port 1.6.1
+# (last 1.x, dist-tag release-1.x; 2.x exists) and semver 6.3.1 (last 6.x, babel chain).
+# Probed 2026-12-07 with pnpm 12.26.0. Drop an entry once @docusaurus/core stops resolving it.
+trustPolicyExclude:
+  - 'detect-port@1.6.1'
+  - 'semver@6.3.1'
