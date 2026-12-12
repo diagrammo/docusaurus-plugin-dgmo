@@ -55,12 +55,13 @@ That's the whole integration. `defineConfig` returns `Promise<Config>`; Docusaur
 Pass remark-dgmo options as a second argument:
 
 ```ts
-export default defineConfig(
-  {
-    /* …config… */
-  },
-  { dgmo: { palette: 'catppuccin', colorMode: 'auto' } }
-);
+const config = {
+  title: 'My Site',
+};
+
+export default defineConfig(config, {
+  dgmo: { palette: 'catppuccin', colorMode: 'auto' },
+});
 ```
 
 ### MDX support
@@ -68,12 +69,11 @@ export default defineConfig(
 By default `defineConfig` sets `markdown.format = 'md'` because the rendered diagrams are emitted as raw HTML nodes that MDX rejects. If you want JSX (component imports, frontmatter expressions, etc.) in the same files as your dgmo blocks, opt in:
 
 ```ts
-export default defineConfig(
-  {
-    /* …config… */
-  },
-  { mdx: true }
-);
+const config = {
+  title: 'My Site',
+};
+
+export default defineConfig(config, { mdx: true });
 ```
 
 This forwards `mdx: true` to `remark-dgmo` so it emits an `mdxJsxFlowElement` (`<div dangerouslySetInnerHTML={…} />`) which MDX accepts. `markdown.format` is left alone, so Docusaurus's default `'mdx'` parser runs and your files get full MDX features.
