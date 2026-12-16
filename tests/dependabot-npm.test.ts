@@ -46,6 +46,15 @@ describe('Dependabot npm version updates', () => {
     expect(types.sort()).toEqual(['minor', 'patch']);
   });
 
+  // TypeScript 7 ships no JavaScript compiler API, which tsup's declaration
+  // bundler loads (diagrammo/diagrammo#2761).
+  it('never proposes a version the build or the gate cannot run', () => {
+    expect(npmEntry()).toMatch(/- dependency-name: ['"]knip['"]/);
+    expect(npmEntry()).toMatch(
+      /- dependency-name: ['"]typescript['"]\s*\n\s*versions: \['>=7\.0\.0'\]/
+    );
+  });
+
   it('merges that group only after the lockfile age check', () => {
     const wf = read('.github/workflows/dependabot-automerge.yml');
     expect(wf).toContain('npm-minor-patch group');

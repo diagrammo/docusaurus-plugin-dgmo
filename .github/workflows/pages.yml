@@ -29,7 +29,7 @@ jobs:
       # Node 20: Docusaurus 3.10 static export is verified on 20. The showcase
       # is a standalone clean project (showcase/), NOT tests/fixture — the
       # eval-based Docusaurus SSG trips on the fixture's dependency tree.
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
 
