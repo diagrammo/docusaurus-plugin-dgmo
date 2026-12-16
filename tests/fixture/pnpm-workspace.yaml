@@ -34,3 +34,9 @@ trustPolicyExclude:
 # than newly allowed: behaviour is unchanged. diagrammo/diagrammo#2789.
 allowBuilds:
   core-js: false
+
+# Same flawed-version overrides as the repo root (diagrammo/diagrammo#3131).
+overrides:
+  'tinypool@1': '^2.1.2'
+  'websocket-driver@0.7': '^0.8.3'
+  'serialize-javascript@6': '^7.1.3'

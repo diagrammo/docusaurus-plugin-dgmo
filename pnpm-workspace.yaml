@@ -69,3 +69,10 @@ trustPolicyExclude:
 allowBuilds:
   core-js: false
   esbuild: false
+
+# Flawed versions these tools still ask for; build and test only, never shipped
+# (diagrammo/diagrammo#3131). Drop a line once its parent asks for a fixed one.
+overrides:
+  'tinypool@1': '^2.1.2'
+  'websocket-driver@0.7': '^0.8.3'
+  'serialize-javascript@6': '^7.1.3'
