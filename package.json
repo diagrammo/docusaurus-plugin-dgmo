@@ -84,10 +84,10 @@
     "@docusaurus/core": "^3.0.0"
   },
   "dependencies": {
-    "remark-dgmo": ">=0.17.7 <1"
+    "remark-dgmo": ">=0.17.8 <1"
   },
   "devDependencies": {
-    "@diagrammo/dgmo": ">=0.105.0 <1",
+    "@diagrammo/dgmo": ">=0.106.0 <1",
     "@docusaurus/types": "^3.10.0",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
