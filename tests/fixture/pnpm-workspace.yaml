@@ -45,3 +45,15 @@ overrides:
   'serialize-javascript@6': '^7.1.3'
   'uuid@8': '^11.1.1'
   'css-what@6': '^8.1.0'
+  # Dependabot alerts 19 and 28-32 (2 high, 4 medium): domutils 1.0.0 to 4.0.2
+  # are quadratic or overflow the stack on deeply nested documents, and no 2.x
+  # or 3.x release is fixed. css-select 4 and htmlparser2 6 (via svgo 2 and
+  # renderkid) ask for ^2.8.0 and css-select 5 for ^3.0.1, so this crosses one
+  # or two majors, as diagrammo_app_site did (diagrammo/diagrammo#3390).
+  # diagrammo/diagrammo#3391.
+  'domutils@<4.1.0': '^4.1.2'
+  # Dependabot alert 18 (high): parse5 7.0.0 to 8.1.0 mis-pair low surrogates
+  # (denial of service). hast-util-raw is refreshed onto parse5 ^8; cheerio
+  # 1.0.0-rc.12 (the blog plugin's, and blog is off here) still asks for ^7.
+  # diagrammo/diagrammo#3391.
+  'parse5@>=7.0.0 <8.1.1': '>=8.1.1 <9'
