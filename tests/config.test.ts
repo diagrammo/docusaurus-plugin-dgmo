@@ -3,6 +3,15 @@ import type { Config } from '@docusaurus/types';
 import { defineConfig } from '../src/config.js';
 import remarkDgmo from 'remark-dgmo';
 
+/** What these tests read back from a preset or plugin entry. */
+interface Slot {
+  id?: string;
+  path?: string;
+  remarkPlugins: unknown[];
+}
+type Preset = [string, { docs: Slot; blog: Slot; pages: Slot; foo?: string }];
+type PluginEntry = [string, { liveLink?: unknown; fold?: boolean }];
+
 // Minimal Docusaurus config builder for tests.
 const base = (overrides: Partial<Config> = {}): Config => ({
   title: 'Test',
@@ -19,7 +28,9 @@ describe('defineConfig', () => {
   });
 
   it('accepts an async factory', async () => {
-    const out = await defineConfig(async () => base({ title: 'Async' }));
+    const out = await defineConfig(() =>
+      Promise.resolve(base({ title: 'Async' }))
+    );
     expect(out.title).toBe('Async');
     expect(out.plugins).toContain('docusaurus-plugin-dgmo');
   });
@@ -30,7 +41,7 @@ describe('defineConfig', () => {
     });
     const entry = out.plugins?.find(
       (p) => Array.isArray(p) && p[0] === 'docusaurus-plugin-dgmo'
-    ) as [string, Record<string, any>] | undefined;
+    ) as PluginEntry | undefined;
     expect(entry, 'the plugin entry should carry its options').toBeDefined();
     expect(entry![1]['liveLink']).toEqual({ refresh: 'render' });
   });
@@ -39,7 +50,7 @@ describe('defineConfig', () => {
     const find = (out: Awaited<ReturnType<typeof defineConfig>>) =>
       out.plugins?.find(
         (p) => Array.isArray(p) && p[0] === 'docusaurus-plugin-dgmo'
-      ) as [string, Record<string, any>] | undefined;
+      ) as PluginEntry | undefined;
     const on = find(await defineConfig(base(), { dgmo: { fold: true } }));
     expect(on![1]['fold']).toBe(true);
     const off = await defineConfig(base());
@@ -47,9 +58,7 @@ describe('defineConfig', () => {
   });
 
   it('respects an explicit markdown.format', async () => {
-    const out = await defineConfig(
-      base({ markdown: { format: 'mdx' } as NonNullable<Config['markdown']> })
-    );
+    const out = await defineConfig(base({ markdown: { format: 'mdx' } }));
     expect(out.markdown?.format).toBe('mdx');
   });
 
@@ -73,7 +82,7 @@ describe('defineConfig', () => {
         ],
       })
     );
-    const preset = out.presets?.[0] as [string, Record<string, any>];
+    const preset = out.presets?.[0] as Preset;
     expect(preset[1]['docs'].remarkPlugins[0]).toBe(remarkDgmo);
     expect(preset[1]['blog'].remarkPlugins[0]).toBe(remarkDgmo);
     expect(preset[1]['pages'].remarkPlugins[0]).toBe(remarkDgmo);
@@ -83,7 +92,7 @@ describe('defineConfig', () => {
 
   it('handles missing slots — creates remarkPlugins entry on empty preset opts', async () => {
     const out = await defineConfig(base({ presets: [['classic', {}]] }));
-    const preset = out.presets?.[0] as [string, Record<string, any>];
+    const preset = out.presets?.[0] as Preset;
     expect(preset[1]['docs'].remarkPlugins[0]).toBe(remarkDgmo);
     expect(preset[1]['blog'].remarkPlugins[0]).toBe(remarkDgmo);
     expect(preset[1]['pages'].remarkPlugins[0]).toBe(remarkDgmo);
@@ -97,7 +106,7 @@ describe('defineConfig', () => {
         ],
       })
     );
-    const preset = out.presets?.[0] as [string, Record<string, any>];
+    const preset = out.presets?.[0] as Preset;
     expect(preset[1]['docs'].remarkPlugins[0]).toBe(remarkDgmo);
     expect(preset[1]['blog']).toBe(false);
     expect(preset[1]['pages']).toBe(false);
@@ -110,7 +119,7 @@ describe('defineConfig', () => {
         presets: [['classic', { docs: { remarkPlugins: [otherPlugin] } }]],
       })
     );
-    const preset = out.presets?.[0] as [string, Record<string, any>];
+    const preset = out.presets?.[0] as Preset;
     expect(preset[1]['docs'].remarkPlugins).toHaveLength(2);
     expect(preset[1]['docs'].remarkPlugins[0]).toBe(remarkDgmo);
     expect(preset[1]['docs'].remarkPlugins[1]).toBe(otherPlugin);
@@ -121,7 +130,7 @@ describe('defineConfig', () => {
       base({ presets: [['classic', { docs: {} }]] })
     );
     const twice = await defineConfig(once);
-    const preset = twice.presets?.[0] as [string, Record<string, any>];
+    const preset = twice.presets?.[0] as Preset;
     expect(
       preset[1]['docs'].remarkPlugins.filter((p: unknown) => p === remarkDgmo)
     ).toHaveLength(1);
@@ -132,9 +141,9 @@ describe('defineConfig', () => {
 
   it('ignores unknown presets (no docs/blog/pages slots assumed)', async () => {
     const out = await defineConfig(
-      base({ presets: [['some-other-preset', { foo: 'bar' }]] as any })
+      base({ presets: [['some-other-preset', { foo: 'bar' }]] })
     );
-    const preset = out.presets?.[0] as [string, Record<string, any>];
+    const preset = out.presets?.[0] as Preset;
     expect(preset[1]['foo']).toBe('bar');
     expect(preset[1]['docs']).toBeUndefined();
   });
@@ -145,7 +154,7 @@ describe('defineConfig', () => {
         presets: [['@docusaurus/preset-classic', { docs: {} }]],
       })
     );
-    const preset = out.presets?.[0] as [string, Record<string, any>];
+    const preset = out.presets?.[0] as Preset;
     expect(preset[1]['docs'].remarkPlugins[0]).toBe(remarkDgmo);
   });
 
@@ -157,7 +166,7 @@ describe('defineConfig', () => {
     );
     const docsPlugin = out.plugins?.find(
       (p) => Array.isArray(p) && p[0] === '@docusaurus/plugin-content-docs'
-    ) as [string, any];
+    ) as [string, Slot];
     expect(docsPlugin[1].id).toBe('extra');
     expect(docsPlugin[1].remarkPlugins[0]).toBe(remarkDgmo);
   });
@@ -169,12 +178,10 @@ describe('defineConfig', () => {
         dgmo: { palette: 'catppuccin' },
       }
     );
-    const preset = out.presets?.[0] as [string, Record<string, any>];
+    const preset = out.presets?.[0] as Preset;
     const entry = preset[1]['docs'].remarkPlugins[0];
     // Tuple form: [plugin, options]
-    expect(Array.isArray(entry)).toBe(true);
-    expect(entry[0]).toBe(remarkDgmo);
-    expect(entry[1]).toEqual({ palette: 'catppuccin' });
+    expect(entry).toEqual([remarkDgmo, { palette: 'catppuccin' }]);
   });
 
   it('mdx: true sets dgmo.mdx and leaves markdown.format untouched', async () => {
@@ -183,11 +190,9 @@ describe('defineConfig', () => {
       { mdx: true }
     );
     expect(out.markdown?.format).toBeUndefined();
-    const preset = out.presets?.[0] as [string, Record<string, any>];
+    const preset = out.presets?.[0] as Preset;
     const entry = preset[1]['docs'].remarkPlugins[0];
-    expect(Array.isArray(entry)).toBe(true);
-    expect(entry[0]).toBe(remarkDgmo);
-    expect(entry[1]).toEqual({ mdx: true });
+    expect(entry).toEqual([remarkDgmo, { mdx: true }]);
   });
 
   it('mdx: true merges with explicit dgmo options', async () => {
@@ -195,8 +200,8 @@ describe('defineConfig', () => {
       base({ presets: [['classic', { docs: {} }]] }),
       { mdx: true, dgmo: { palette: 'catppuccin' } }
     );
-    const preset = out.presets?.[0] as [string, Record<string, any>];
+    const preset = out.presets?.[0] as Preset;
     const entry = preset[1]['docs'].remarkPlugins[0];
-    expect(entry[1]).toEqual({ palette: 'catppuccin', mdx: true });
+    expect(entry).toEqual([remarkDgmo, { palette: 'catppuccin', mdx: true }]);
   });
 });

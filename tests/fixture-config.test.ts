@@ -10,18 +10,25 @@ describe('tests/fixture/docusaurus.config.ts (defineConfig integration)', () => 
     // Bypass tsconfig.json's `exclude: ['tests/fixture/**']` by importing
     // the file as a raw module — tsx-compatible since vitest transforms it.
     const mod = await import('./fixture/docusaurus.config.ts');
-    const resolved = await mod.default;
+    // `unknown`, not `Config`: the fixture imports the built `./config`, so it
+    // has no type until `pnpm build` has run.
+    const resolved: unknown = await mod.default;
 
-    expect(resolved.title).toBe('dgmo fixture');
-    expect(resolved.markdown?.format).toBe('md');
-    expect(resolved.plugins).toContain('docusaurus-plugin-dgmo');
+    expect(resolved).toHaveProperty('title', 'dgmo fixture');
+    expect(resolved).toHaveProperty('markdown.format', 'md');
+    expect(resolved).toHaveProperty(
+      'plugins',
+      expect.arrayContaining(['docusaurus-plugin-dgmo'])
+    );
 
-    const classic = resolved.presets?.[0] as [string, Record<string, any>];
-    expect(classic[0]).toBe('classic');
-    expect(classic[1]['docs'].path).toBe('docs');
-    expect(classic[1]['docs'].remarkPlugins[0]).toBe(remarkDgmo);
+    expect(resolved).toHaveProperty('presets.0.0', 'classic');
+    expect(resolved).toHaveProperty('presets.0.1.docs.path', 'docs');
+    expect(resolved).toHaveProperty(
+      'presets.0.1.docs.remarkPlugins.0',
+      remarkDgmo
+    );
     // Disabled slots remain disabled.
-    expect(classic[1]['blog']).toBe(false);
-    expect(classic[1]['pages']).toBe(false);
+    expect(resolved).toHaveProperty('presets.0.1.blog', false);
+    expect(resolved).toHaveProperty('presets.0.1.pages', false);
   });
 });
